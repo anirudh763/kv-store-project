@@ -106,6 +106,15 @@ class DatabaseTests(unittest.TestCase):
             ["Lee", "name", "Lee", "city", "Denton", "END", "b", "c", "END", "1"],
         )
 
+    def test_pop_persists(self):
+        self.assertEqual(
+            self.run_cli("RPUSH queue a", "RPUSH queue b", "LPOP queue"),
+            ["1", "2", "a"],
+        )
+        self.assertEqual(
+            self.run_cli("LPOP queue", "LPOP queue", "EXISTS queue"), ["b", "", "0"]
+        )
+
     def test_partial_record_recovery(self):
         self.run_cli("SET a one")
         with (self.workdir / "data.db").open("ab") as log:

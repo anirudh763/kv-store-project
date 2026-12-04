@@ -102,6 +102,17 @@ def execute(db, command, args):
             updated = [value, *values] if command == "LPUSH" else [*values, value]
             db.write([[key, "list", updated, expiry(entry)]])
             return [len(updated)]
+        case "LPOP", [key]:
+            entry = db.get(key)
+            values = typed(entry, "list", [])
+            if not values:
+                return [""]
+            value, *remaining = values
+            changes = (
+                [[key, "list", remaining, expiry(entry)]] if remaining else [[key]]
+            )
+            db.write(changes)
+            return [value]
         case "LRANGE", [key, first, last]:
             values = typed(db.get(key), "list", [])
             start, stop = int(first), int(last)
