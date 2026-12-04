@@ -64,7 +64,8 @@ def execute(db, command, args):
             return [-1 if deadline is None else math.ceil(deadline - time.time())]
         case "RANGE", [start, end]:
             keys = sorted(
-                key for key, _, _, deadline in db.rows
+                key
+                for key, _, _, deadline in db.rows
                 if (deadline is None or deadline > time.time())
                 and (not start or start <= key)
                 and (not end or key <= end)
@@ -73,7 +74,7 @@ def execute(db, command, args):
         case "BEGIN", []:
             db.begin()
             return ["OK"]
-        case ("COMMIT" | "ABORT"), []:
+        case (("COMMIT" | "ABORT"), []):
             db.end(command == "COMMIT")
             return ["OK"]
         case "HSET", [key, field, value]:
@@ -95,7 +96,7 @@ def execute(db, command, args):
         case "HGETALL", [key]:
             fields = typed(db.get(key), "hash", [])
             return [*(item for pair in fields for item in pair), "END"]
-        case ("LPUSH" | "RPUSH"), [key, value]:
+        case (("LPUSH" | "RPUSH"), [key, value]):
             entry = db.get(key)
             values = typed(entry, "list", [])
             updated = [value, *values] if command == "LPUSH" else [*values, value]
@@ -106,8 +107,8 @@ def execute(db, command, args):
             start, stop = int(first), int(last)
             if stop < 0:
                 stop += len(values)
-            return [*values[start:max(0, stop + 1)], "END"]
-        case ("INCR" | "DECR"), [key]:
+            return [*values[start : max(0, stop + 1)], "END"]
+        case (("INCR" | "DECR"), [key]):
             entry = db.get(key)
             number = int(typed(entry, "string", "0")) + (1 if command == "INCR" else -1)
             db.write([[key, "string", str(number), expiry(entry)]])
